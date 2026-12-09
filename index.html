@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gym Log</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gym Log">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#2b4f7a">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+
+<meta name="claude:search" content="A mobile-friendly gym workout tracker for a four-day split: chest, back, shoulders and arms. Pick a day, enter weight and reps for every set, and save the session. It shows last session’s numbers, flags new personal bests, and keeps a history. Also known as a lifting log or workout tracker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+:root{--bg:#e9ecef;--card:#fff;--text:#14181d;--muted:#667080;--line:#d3d8df;--accent:#2b4f7a;--on-accent:#fff;--field:#f1f3f6;--pr:#17803f;--prbg:#d6f1de;
+--head:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--body:"Barlow",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1217;--card:#171d25;--text:#e6ebf1;--muted:#8b97a8;--line:#2a3340;--accent:#6c9bd1;--on-accent:#0e1217;--field:#0e1217;--pr:#6fd08c;--prbg:#153322}}
+:root[data-theme="dark"]{--bg:#0e1217;--card:#171d25;--text:#e6ebf1;--muted:#8b97a8;--line:#2a3340;--accent:#6c9bd1;--on-accent:#0e1217;--field:#0e1217;--pr:#6fd08c;--prbg:#153322}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 var(--body);padding:0 12px 110px;max-width:560px;margin-inline:auto}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--card);margin:0 -12px 12px;padding:10px 12px 10px;border-bottom:1px solid var(--line)}
+h1{margin:0 0 8px;font:700 26px/1 var(--head);letter-spacing:.2px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tab{font:600 17px var(--head);padding:10px 0;border:1px solid var(--line);background:var(--field);color:var(--text);border-radius:8px}
+.tab.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.meta{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:12px}
+.meta label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+input,textarea{font:inherit;color:var(--text)}
+input[type=date]{height:44px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:0 10px;font-size:16px}
+.count{text-align:right;color:var(--muted);font-size:14px}.count b{display:block;font:700 30px/1 var(--head);color:var(--text)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+h2{margin:0;font:700 22px/1.1 var(--head)}
+.chip{font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.sh,.set{display:grid;grid-template-columns:34px 1fr 1fr;gap:8px;align-items:center}
+.sh{font-size:13px;color:var(--muted);margin-bottom:4px}.sh span:first-child,.n{text-align:center}
+.set{margin-bottom:6px}.n{font:600 18px var(--head);color:var(--muted)}
+.set input{width:100%;height:48px;border:1px solid var(--line);border-radius:8px;background:var(--field);text-align:center;font:600 22px var(--head);padding:0 6px}
+.set input::placeholder{color:var(--muted);opacity:.55;font-weight:500}
+.set input:focus,textarea:focus,button:focus-visible,input[type=date]:focus{outline:2px solid var(--accent);outline-offset:1px}
+.set input.pr{background:var(--prbg);border-color:var(--pr);color:var(--pr)}
+textarea{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--field);padding:10px;font-size:16px;resize:vertical}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);z-index:9}
+.bar button{display:block;width:100%;max-width:536px;margin:0 auto}
+button{font:600 20px var(--head);border:0;border-radius:10px;padding:13px 16px;background:var(--accent);color:var(--on-accent)}
+button.alt{background:var(--field);color:var(--text);border:1px solid var(--line);font-size:17px;padding:10px 14px}
+h3{font:700 20px var(--head);margin:22px 0 8px}
+summary{cursor:pointer;font-weight:500;display:flex;justify-content:space-between}summary span{color:var(--muted);font-size:14px}
+.hl{margin-top:8px;font-size:15px}.hl b{font-weight:500;display:block}
+.hn{margin:8px 0 0;color:var(--muted);font-size:14px}
+.del{margin-top:12px;font-size:15px;padding:8px 12px;background:transparent;color:var(--muted);border:1px solid var(--line)}
+.empty{color:var(--muted);font-size:15px}
+.row{display:flex;gap:8px;margin-top:8px}
+#bm{font-size:14px;color:var(--muted);margin:8px 0 0}
+#toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:11}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+.tools{display:flex;gap:8px;margin-bottom:12px}.tools button{flex:1}
+button.chip{background:none;color:var(--muted);font:500 13px var(--body);padding:3px 10px;border:1px solid var(--line);border-radius:999px}
+.chart{width:100%;height:auto;margin:2px 0 10px}.chart text{fill:var(--muted);font-size:10px}
+.ed .nm{width:100%;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--field);padding:0 10px;font:600 20px var(--head)}
+.row2{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}.row2 span{color:var(--muted);font-size:14px}.row2 b{min-width:20px;text-align:center}
+button.sm{padding:6px 10px;font-size:16px}
+.sh.lr,.set.lr{grid-template-columns:34px 1fr 1fr 1fr}button:disabled{opacity:.4}
+</style>
+</head>
+<body>
+<header><h1>Gym Log</h1><nav id="tabs"></nav></header>
+<main id="main"></main>
+<h3>History</h3>
+<div id="hist"></div>
+<details class="card"><summary>Backup</summary>
+<p style="font-size:15px;margin:8px 0 0">Your sessions are stored in this browser only. Copy a backup and keep it somewhere safe, or paste one here to restore.</p>
+<textarea id="bk" rows="4" aria-label="Backup data"></textarea>
+<div class="row"><button class="alt" id="cp">Copy backup</button><button class="alt" id="rs">Restore</button></div>
+<p id="bm"></p></details>
+<div class="bar"><button id="save">Save session</button></div>
+<div id="toast" role="status"></div>
+<script>
+const DEF={chest:[["Incline",3],["Flat Cable",3],["Decline Machine",2],["Triceps Pushdown",3]],
+back:[["Lat Pulldown",3],["T-Bar",3],["Close-Grip Lat Pulldown Machine",2],["Biceps Curl",3],["Wrist Curl",2]],
+shoulders:[["Cable Lateral Raise",6],["T-Bar",2],["Shrugs (Smith Machine)",3],["Shoulder Press",2],["Leg Extension",2],["Adductor Machine",2]],
+arms:[["Incline Biceps Cable",3],["Overhead",3],["Hammer Curls",2],["Triceps Pushdown",3],["Reverse Curl",2],["Leg Curls",2],["Abductor Machine",2]]};
+const DAYS=[{id:"chest",name:"Chest"},{id:"back",name:"Back"},{id:"shoulders",name:"Shoulders"},{id:"arms",name:"Arms"}];
+const textReps=()=>false;
+const UNI={chest:["Triceps Pushdown"],back:["Biceps Curl"],arms:["Overhead","Triceps Pushdown"]};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const num=v=>{const n=parseFloat(String(v).replace(",","."));return isNaN(n)?null:n};
+let store={sessions:{},draft:{},plan:null,nid:100},cur="chest",editing=false,open={};
+try{const s=localStorage.getItem("gymlog_v1");if(s)store=JSON.parse(s)}catch(e){}
+store.sessions=store.sessions||{};store.draft=store.draft||{};store.nid=store.nid||100;
+if(!store.plan){store.plan={};for(const d in DEF)store.plan[d]=DEF[d].map(([name,sets],i)=>({id:i,name,sets,unit:name==="Leg Curls"?"lb":"kg"}))}
+for(const d in store.plan)for(const x of store.plan[d])if(x.uni===undefined)x.uni=(UNI[d]||[]).includes(x.name);
+const save=()=>{try{localStorage.setItem("gymlog_v1",JSON.stringify(store))}catch(e){}};
+const plan=()=>store.plan[cur];
+const getDraft=()=>store.draft[cur]=store.draft[cur]||{date:today(),note:"",sets:{}};
+const sessions=()=>store.sessions[cur]||[];
+const exOf=k=>+k.split("-")[0];
+const priorMax=k=>{let m=null;for(const s of sessions()){const n=num(s.sets[k]&&s.sets[k].w);if(n!==null&&(m===null||n>m))m=n}return m};
+const exBest=id=>{let m=null;for(const s of sessions())for(const k in s.sets)if(exOf(k)===id){const n=num(s.sets[k].w);if(n!==null&&(m===null||n>m))m=n}return m};
+const lastOf=k=>{const a=sessions();for(let i=a.length-1;i>=0;i--)if(a[i].sets[k])return a[i].sets[k];return null};
+const isPR=(k,w)=>{const n=num(w),p=priorMax(k);return n!==null&&p!==null&&n>p};
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),1800)}
+function chart(x){
+ const p=[];
+ for(const s of sessions()){let m=null;for(const k in s.sets)if(exOf(k)===x.id){const n=num(s.sets[k].w);if(n!==null&&(m===null||n>m))m=n}if(m!==null)p.push({d:s.date,v:m})}
+ if(p.length<2)return `<p class="empty">Log this exercise in two sessions to see your progress.</p>`;
+ const W=300,H=110,P=26,vs=p.map(q=>q.v),mn=Math.min(...vs),mx=Math.max(...vs),r=mx-mn||1;
+ const X=i=>P+(W-2*P)*i/(p.length-1),Y=v=>H-P-(H-2*P)*(v-mn)/r;
+ return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Best weight per session"><polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="${p.map((q,i)=>X(i)+","+Y(q.v)).join(" ")}"/>${p.map((q,i)=>`<circle cx="${X(i)}" cy="${Y(q.v)}" r="4" fill="var(--accent)"/>`).join("")}<text x="2" y="${Y(mx)+4}">${mx}</text><text x="2" y="${Y(mn)+4}">${mn}</text><text x="${P}" y="${H-6}">${esc(p[0].d)}</text><text x="${W-P}" y="${H-6}" text-anchor="end">${esc(p[p.length-1].d)}</text></svg>`;
+}
+function renderEdit(){
+ const pl=plan(),dn=DAYS.find(x=>x.id===cur).name,b=(a,i,t,dis)=>`<button class="alt sm" data-a="${a}" data-i="${i}"${dis?" disabled":""}>${t}</button>`;
+ $("#main").innerHTML=`<div class="meta"><h2>Edit ${dn} exercises</h2></div>`+pl.map((x,i)=>`<section class="card ed"><input class="nm" data-en="${i}" value="${esc(x.name)}" aria-label="Exercise name"><div class="row2"><span>Sets</span>${b("dec",i,"−")}<b>${x.sets}</b>${b("inc",i,"+")}${b("unit",i,x.unit)}${b("up",i,"↑",i===0)}${b("dn",i,"↓",i===pl.length-1)}${b("uni",i,x.uni?"Left/Right: on":"Left/Right: off")}${b("rm",i,"Delete")}</div></section>`).join("")
+  +`<div class="tools"><button class="alt" data-a="add">Add exercise</button><button data-a="done">Done</button></div>`;
+}
+function render(){
+ const dr=getDraft(),pl=plan();$("#save").textContent=dr.edit!==undefined?"Save changes":"Save session";
+ $("#tabs").innerHTML=DAYS.map(x=>`<button class="tab${x.id===cur?" on":""}" data-day="${x.id}">${x.name}</button>`).join("");
+ if(editing)renderEdit();
+ else{
+  let h=(dr.edit!==undefined?`<div class="card"><div class="ch"><h2>Editing session of ${esc(dr.date)}</h2><button class="alt sm" data-a="cancel">Cancel</button></div></div>`:"")+`<div class="meta"><label>Date<input type="date" id="date" value="${esc(dr.date)}"></label><div class="count"><b>${sessions().length}</b>sessions logged</div></div><div class="tools"><button class="alt" data-a="copy">Copy last session</button><button class="alt" data-a="edit">Edit exercises</button></div>`;
+  pl.forEach(x=>{
+   const b=exBest(x.id);
+   h+=`<section class="card"><div class="ch"><h2>${esc(x.name)}</h2><button class="chip" data-a="chart" data-id="${x.id}" aria-expanded="${!!open[x.id]}">${b!==null?"Best "+b+" "+x.unit:x.unit} ▾</button></div>${open[x.id]?chart(x):""}<div class="sh${x.uni?" lr":""}"><span>Set</span><span>Weight (${x.unit})</span>${x.uni?"<span>Reps R</span><span>Reps L</span>":"<span>Reps</span>"}</div>`;
+   for(let s=0;s<x.sets;s++){
+    const k=x.id+"-"+s,v=dr.sets[k]||{},l=lastOf(k);
+    h+=`<div class="set${x.uni?" lr":""}"><span class="n">${s+1}</span><input data-k="${k}" data-f="w" inputmode="decimal" placeholder="${l&&l.w?esc(l.w):"–"}" value="${esc(v.w||"")}" class="${isPR(k,v.w)?"pr":""}" aria-label="${esc(x.name)} set ${s+1} weight"><input data-k="${k}" data-f="r" ${textReps(x.name)?"":'inputmode="numeric"'} placeholder="${l&&l.r?esc(l.r):"–"}" value="${esc(v.r||"")}" aria-label="${esc(x.name)} set ${s+1} ${x.uni?"right ":""}reps">${x.uni?`<input data-k="${k}" data-f="l" inputmode="numeric" placeholder="${l&&l.l?esc(l.l):"–"}" value="${esc(v.l||"")}" aria-label="${esc(x.name)} set ${s+1} left reps">`:""}</div>`;
+   }
+   h+="</section>";
+  });
+  h+=`<section class="card"><div class="ch"><h2>Notes</h2></div><textarea id="note" rows="2" placeholder="How did the session feel?">${esc(dr.note)}</textarea></section>`;
+  $("#main").innerHTML=h;
+ }
+ const a=sessions().slice().reverse();
+ $("#hist").innerHTML=a.length?a.map((s,j)=>{
+  const idx=a.length-1-j,keys=Object.keys(s.sets).sort((x,y)=>{const p=x.split("-"),q=y.split("-");return p[0]-q[0]||p[1]-q[1]});
+  const lines=pl.map(x=>{const parts=keys.filter(k=>exOf(k)===x.id).map(k=>x.uni?`${esc(s.sets[k].w||"–")}×${esc(s.sets[k].r||"–")}R/${esc(s.sets[k].l||"–")}L`:`${esc(s.sets[k].w||"–")}×${esc(s.sets[k].r||"–")}`);return parts.length?`<div class="hl"><b>${esc(x.name)}</b>${parts.join(", ")}</div>`:""}).join("");
+  return `<details class="card"><summary>${esc(s.date)}<span>${keys.length} sets</span></summary>${lines}${s.note?`<p class="hn">${esc(s.note)}</p>`:""}<div class="row2"><button class="alt sm" data-edit="${idx}">Edit session</button><button class="del" data-del="${idx}">Delete session</button></div></details>`}).join("")
+  :`<p class="empty">No sessions yet. Fill in a day and tap Save session to start your history.</p>`;
+}
+function copyLast(){
+ const a=sessions();if(!a.length){toast("No previous session to copy yet");return}
+ const dr=getDraft(),last=a[a.length-1];dr.sets={};
+ for(const k in last.sets)dr.sets[k]={w:last.sets[k].w,r:last.sets[k].r,l:last.sets[k].l};
+ save();render();toast("Copied. Change what is different.");
+}
+document.addEventListener("click",e=>{
+ const t=e.target.closest("[data-day]");
+ if(t){cur=t.dataset.day;editing=false;render();window.scrollTo(0,0);return}
+ const ed=e.target.closest("[data-edit]");
+ if(ed){
+  const dr=getDraft(),has=Object.values(dr.sets).some(v=>v.w||v.r||v.l);
+  if(has&&dr.edit===undefined&&!ed.dataset.armed){ed.dataset.armed=1;ed.textContent="Tap again to replace what you typed";return}
+  const s=sessions()[+ed.dataset.edit],c={};
+  for(const k in s.sets)c[k]={w:s.sets[k].w,r:s.sets[k].r,l:s.sets[k].l};
+  store.draft[cur]={date:s.date,note:s.note||"",sets:c,edit:+ed.dataset.edit};
+  editing=false;save();render();window.scrollTo(0,0);toast("Editing this session");return}
+ const dl=e.target.closest("[data-del]");
+ if(dl){if(dl.dataset.armed){store.sessions[cur].splice(+dl.dataset.del,1);save();render();toast("Session deleted")}else{dl.dataset.armed=1;dl.textContent="Tap again to delete"}return}
+ const b=e.target.closest("[data-a]");if(!b)return;
+ const act=b.dataset.a,pl=plan(),i=+b.dataset.i,x=pl[i];
+ if(act==="cancel"){delete store.draft[cur];save();render();return}
+ if(act==="copy")return copyLast();
+ if(act==="edit"){editing=true;render();window.scrollTo(0,0);return}
+ if(act==="done"){editing=false;render();return}
+ if(act==="chart"){const id=+b.dataset.id;open[id]=!open[id];render();return}
+ if(act==="add")pl.push({id:store.nid++,name:"New exercise",sets:3,unit:"kg"});
+ else if(act==="inc")x.sets=Math.min(10,x.sets+1);
+ else if(act==="dec")x.sets=Math.max(1,x.sets-1);
+ else if(act==="unit")x.unit=x.unit==="kg"?"lb":"kg";
+ else if(act==="up"&&i>0)[pl[i-1],pl[i]]=[pl[i],pl[i-1]];
+ else if(act==="dn"&&i<pl.length-1)[pl[i+1],pl[i]]=[pl[i],pl[i+1]];
+ else if(act==="uni")x.uni=!x.uni;
+ else if(act==="rm"){if(!b.dataset.armed){b.dataset.armed=1;b.textContent="Tap again";return}pl.splice(i,1)}
+ save();render();
+});
+document.addEventListener("input",e=>{
+ const t=e.target;
+ if(t.dataset&&t.dataset.en!==undefined){plan()[+t.dataset.en].name=t.value;save();return}
+ const dr=getDraft();
+ if(t.dataset&&t.dataset.k){const v=dr.sets[t.dataset.k]=dr.sets[t.dataset.k]||{};v[t.dataset.f]=t.value;if(t.dataset.f==="w")t.classList.toggle("pr",isPR(t.dataset.k,t.value));save()}
+ else if(t.id==="date"){dr.date=t.value;save()}
+ else if(t.id==="note"){dr.note=t.value;save()}
+});
+$("#save").onclick=()=>{
+ if(editing){toast("Tap Done first");return}
+ const dr=getDraft(),sets={};
+ for(const x of plan())for(let s=0;s<x.sets;s++){const k=x.id+"-"+s,v=dr.sets[k];if(v&&(v.w||v.r||v.l))sets[k]={w:v.w||"",r:v.r||"",l:v.l||""}}
+ if(!Object.keys(sets).length){toast("Enter at least one set first");return}
+ const rec={date:dr.date||today(),note:dr.note||"",sets};
+ if(dr.edit!==undefined&&store.sessions[cur][dr.edit])store.sessions[cur][dr.edit]=rec;else(store.sessions[cur]=store.sessions[cur]||[]).push(rec);
+ delete store.draft[cur];save();render();window.scrollTo(0,0);toast(dr.edit!==undefined?"Changes saved":"Session saved");
+};
+$("#cp").onclick=async()=>{
+ const ta=$("#bk");ta.value=JSON.stringify({sessions:store.sessions,plan:store.plan,nid:store.nid});ta.select();
+ try{await navigator.clipboard.writeText(ta.value);$("#bm").textContent="Backup copied."}catch(e){$("#bm").textContent="Select the text above and copy it manually."}
+};
+$("#rs").onclick=()=>{
+ try{const o=JSON.parse($("#bk").value);if(!o||typeof o.sessions!=="object")throw 0;store.sessions=o.sessions;if(o.plan){store.plan=o.plan;store.nid=o.nid||store.nid}save();render();$("#bm").textContent="Backup restored."}
+ catch(e){$("#bm").textContent="That doesn’t look like a valid backup. Paste the full text you copied."}
+};
+render();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
